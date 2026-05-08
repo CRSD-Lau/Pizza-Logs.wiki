@@ -1,54 +1,50 @@
 # Roadmap
 
-Items are roughly priority-ordered. Nothing here is a firm commitment or timeline.
-
----
+Items are priority ordered, but not promised dates.
 
 ## In Progress
 
-### Difficulty Detection Fix
-The parser is not correctly distinguishing Hardcore from Normal difficulty in some cases. This is a regression being actively investigated.
+### `codex-dev` Pull Request Review
 
----
+The current `codex-dev` branch includes guild roster pagination and README visual updates. It should be reviewed before Neil merges it into `main`.
+
+### Mobile Intro Smoke Test
+
+The cinematic intro has desktop and mobile responsive video assets. It still needs a real-device smoke test on iPhone Safari and Android Chrome after deployment.
 
 ## Planned
 
-### Stats & Analytics Page
-A new `/stats` page surfacing aggregated analytics across all uploaded logs:
+### Hard Upload Size Enforcement
 
-- **Class performance** — average DPS/HPS by class across all parses
-- **Raid comparisons** — instance vs instance, week over week trends
-- **All-time records** — top parses over time, progression charts
-- **Guild trends** — how the raid is improving as a whole
+The upload UI references a 1 GB limit. The server should enforce a matching byte limit before large uploads can consume parser or web resources.
 
-Will use the same Recharts library already in use for fight charts.
+### Upload Rate Limiting
 
-### Power Word: Shield Absorbs
-Disc priests' PW:S contribution will be added to HPS.
+Add app-level or platform-level controls for repeated upload attempts.
 
-- Detection via `SPELL_AURA_APPLIED` events for PW:S spell IDs
-- Consumption tracked from the `absorbed` field on incoming damage events
-- Displayed as a combined **Healing + Absorbs** column (not separate)
+### Absorbs
 
-This closes the ~25% HPS gap Disc priests currently show vs Skada.
+Power Word: Shield and other absorbs should become a first-class metric after the parser behavior is validated against Skada evidence.
 
-### Skada Number Verification
-A full manual comparison of Pizza Logs vs in-game Skada numbers for the same fight, to confirm DPS and HPS are matching correctly after the Skada-WoTLK audit.
+### Parser Evidence Expansion
 
----
+Add more encounter-specific useful-damage exclusions only when real Skada comparison data proves they are needed.
+
+### Warmane Sync Automation
+
+The current roster and gear path is browser-assisted. A local sync agent or addon-based import path may replace that later if it can avoid Warmane server-side blocking.
 
 ## Considering
 
-- **Per-boss spell breakdowns on leaderboard pages** — see what spells the top parses are using
-- **Raid composition graphs** — what specs were in the raid, how that correlates to performance
-- **Weekly digest** — auto-generated summary of the week's raids
+- Per-boss spell breakdowns on leaderboard pages.
+- Raid composition graphs.
+- A weekly guild summary.
+- Better role detection than the current rough upload-time heuristic.
 
----
-
-## Won't Do
+## Not Planned
 
 | Feature | Reason |
 |---|---|
-| Heroic difficulty detection | Warmane uses same NPC IDs for 25N/25H — no reliable signal in the log |
-| Real-time during-raid tracking | Requires a live log stream; out of scope |
-| Cross-guild comparisons | Data is scoped to PizzaWarriors only |
+| Cross-guild rankings | Data is scoped to PizzaWarriors |
+| Live during-raid tracking | The product is built around post-raid uploads |
+| Railway-side Warmane bypass | Browser-assisted imports are safer and simpler |

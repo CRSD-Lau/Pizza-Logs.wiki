@@ -1,50 +1,41 @@
 # Understanding Your Stats
 
-## DPS (Damage Per Second)
+## DPS
 
-Damage dealt divided by the fight duration. Duration is measured from the first hit on the boss to the boss death timestamp — the same window Skada uses in-game.
+DPS is damage divided by fight duration.
 
-**What counts:**
-- All direct damage, periodic damage (DoTs), reflected damage (Ret Aura/Thorns), and building damage (Gunship cannons)
-- Pet damage is attributed to the owner when the pet can be resolved
+For encounter leaderboards, Pizza Logs uses the app's stored effective damage value. That value subtracts overkill and absorbed damage from the raw amount so the ranking reflects useful boss damage. Some session-level reporting also stores broader session damage for audit and comparison paths.
 
-**What doesn't count:**
-- Overkill damage (damage dealt beyond the boss's remaining HP) is **included** in the total — same as Skada
+Pet damage is attributed to the owner when the pet can be resolved from the log.
 
----
+## HPS
 
-## HPS (Healing Per Second)
+HPS is effective healing divided by fight duration.
 
-Effective healing divided by fight duration. **Effective** means overheal is subtracted — only the portion that actually landed on a target below full HP counts.
+Formula:
 
-**Formula:** `effective = max(0, gross_heal - overheal)`
+```text
+effective = max(0, gross_heal - overheal)
+```
 
-This matches Skada's Healing.lua exactly.
-
-**Known gap for Disc Priests:** Power Word: Shield absorbs are not yet included in HPS. A Disc priest's shown HPS will be ~21-28% lower than their Skada value until this is implemented. Every other healer spec is accurate.
-
----
+This follows Skada-WoTLK healing behavior for healing events. Absorbs are not included as healing done yet, so Discipline priest output should be read with that limitation in mind.
 
 ## Fight Duration
 
-Kill duration uses the **boss death timestamp** — not the last combat event. This prevents inflated DPS numbers from post-death tailing events.
+Kill duration uses the boss death timestamp. It does not use the last post-kill combat event, which prevents inflated DPS and HPS numbers from trailing events after the boss dies.
 
 Wipe duration uses the last recorded combat event for that encounter.
 
----
-
 ## Sessions
 
-Your combat log is split into sessions when there's a gap of more than 60 minutes between encounters. This separates a main raid night from a late VoA pug, for example.
-
----
+The app groups encounters into raid sessions so a long raid night and a later pug are easier to review separately.
 
 ## Milestones
 
-When your parse ranks in the top 100 for a boss, you earn a milestone:
+When a parse ranks in the top 100 for a boss, it can earn a milestone:
 
 | Rank | Milestone |
-|------|-----------|
+|---|---|
 | #1 | All-time best |
 | #3 | Top 3 |
 | #5 | Top 5 |
@@ -55,11 +46,10 @@ When your parse ranks in the top 100 for a boss, you earn a milestone:
 
 Milestones are tracked separately for DPS and HPS, per boss, per difficulty.
 
----
+## KILL And WIPE
 
-## KILL vs WIPE
+`KILL` means the boss died.
 
-**KILL** — the boss died.  
-**WIPE** — the raid died before the boss did.
+`WIPE` means the attempt ended before the boss died.
 
-Wipe encounters are included in the breakdown so you can track progression attempts.
+Wipe encounters are included so progression attempts can still be reviewed.

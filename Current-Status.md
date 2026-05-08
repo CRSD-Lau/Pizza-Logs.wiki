@@ -1,60 +1,53 @@
 # Current Status
 
-*Last updated: 2026-04-26*
+Last updated: 2026-05-08
 
 ## What Works Today
 
-### Upload & Parsing
-- Upload any Warmane WotLK combat log (`.txt`) — files up to 1 GB
-- Real-time progress stream while parsing
-- Duplicate detection — re-uploading the same log or the same fight from a different log is handled gracefully
-- Supports Naxxramas, Eye of Eternity, Obsidian Sanctum, Vault of Archavon, Ulduar, Trial of the Crusader, Icecrown Citadel, and Ruby Sanctum
+### Upload And Parsing
 
-### Damage Meters
-- DPS per player, per boss fight
-- Spell-by-spell breakdown (expand any player row)
-- Parser matches Skada-WoTLK exactly — same events, same formula
+- Upload Warmane WotLK combat logs through the web app.
+- Parse progress streams back to the browser while the file is processed.
+- File-level and encounter-level duplicate detection prevent repeated uploads from creating duplicate fights.
+- The parser supports marker-based and heuristic encounter segmentation.
+- Warmane edge cases, including Gunship and heroic evidence, are handled with narrow parser rules.
 
-### Healing Meters
-- HPS per player, per boss fight
-- Effective heal only (gross minus overheal) — matches Skada's Healing.lua formula
-- **Known gap**: Power Word: Shield absorbs (~21-28% of a Disc priest's contribution) are not yet counted — this is a known limitation, not a bug
+### Raid Pages And Rankings
 
-### Leaderboards & Records
-- All-time rankings per boss per difficulty (DPS and HPS)
-- Milestone ranks: #1, #3, #5, #10, #25, #50, #100
-- Per-boss leaderboard pages with kill history
+- Raid history grouped by upload and session.
+- Session detail pages with boss results, participant rows, and player drill-downs.
+- Boss pages, all-time leaderboards, weekly summaries, and milestone records.
+- DPS and HPS records are tracked per boss, difficulty, metric, and player.
 
-### Player Profiles
-- All-time records per player
-- Per-session stats via session drill-down
+### Players, Gear, And Roster
 
-### Raids Page
-- Full upload history with session breakdown
-- Boss-by-boss kill results (KILL / WIPE)
+- Player profiles combine combat-log participation, roster-only members, cached Warmane gear, and local item metadata.
+- The public guild roster is paginated at 20 members per page.
+- Player avatars use class icons, with initials as the fallback.
+- Warmane gear and roster imports are browser-assisted from the admin area because server-side Warmane fetches are unreliable.
 
----
+### Admin And Operations
+
+- Admin diagnostics, upload history, cleanup actions, and import helpers are protected by `ADMIN_SECRET`.
+- Railway production uses separate web and parser services.
+- Local Windows launchers start and stop the web app, parser, and PostgreSQL service on Neil's laptop.
 
 ## Known Limitations
 
 | Limitation | Status |
 |---|---|
-| Heroic difficulty undetectable | Warmane uses same NPC IDs for 25N and 25H — no reliable signal |
-| Hardcore vs Normal detection | Regression — currently broken, fix in progress |
-| PW:S absorbs not counted in HPS | Planned — will be combined into the HPS column when implemented |
-| DPS gap <1% vs Skada | Orphaned pets (no SPELL_SUMMON before log start) — accepted |
-
----
+| Absorbs | Not implemented as a separate healing or absorb metric yet |
+| Upload size enforcement | The UI advertises 1 GB, but the server still needs a hard byte limit |
+| Upload rate limiting | Still open security work |
+| Warmane live fetches | Browser-assisted imports remain the supported path |
+| Heroic and Gunship evidence | Some Warmane logs cannot prove every difficulty detail without supporting session evidence |
 
 ## Parser Accuracy
 
-The parser has been audited against the Skada-WoTLK Lua source. As of 2026-04-26:
+Parser work is grounded in Skada-WoTLK source behavior. Damage and healing event coverage, effective healing, shifted `SWING_DAMAGE` indexes, kill duration, Gunship handling, and malformed-line warnings are documented in the repository parser contract.
 
-- **DPS**: within <1% of Skada (orphaned pet edge case only)
-- **HPS**: ~21-28% below Skada for Disc priests (PW:S absorbs not yet implemented); accurate for all other healers
+Absorbs remain future work and should not be read as healing done until that metric is added.
 
----
+## Current Workflow
 
-## Test Coverage
-
-71 automated tests covering parser logic, boss detection, damage/heal event handling, and deduplication.
+Codex works on `codex-dev`, opens pull requests into `main`, and does not push or merge `main` directly. Railway deploys production only after Neil merges `main`.

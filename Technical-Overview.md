@@ -2,30 +2,25 @@
 
 For contributors and anyone curious about how the site works.
 
----
-
 ## Architecture
 
-```
+```text
 Browser
-  │
-  │  POST /api/upload  (multipart, SSE progress stream)
-  ▼
-Next.js App  (Railway Web Service — Node 22)
-  │
-  │  HTTP → parser service
-  ▼
-Python FastAPI Parser  (Railway parser-py — Python 3.12)
-  - Streams .txt log line-by-line
-  - Heuristic boss detection (no ENCOUNTER_START/END on Warmane)
-  - Replicates Skada-WoTLK damage/healing logic exactly
-  - Returns structured JSON
-  │
-  ▼
-PostgreSQL  (Railway Postgres)
+  POST /api/upload with multipart file and SSE progress
+  |
+Next.js app on Railway Web Service, Node 22
+  |
+  HTTP request to parser service
+  |
+Python FastAPI parser on Railway parser-py, Python 3.12
+  - Streams the text log line by line
+  - Uses encounter markers when reliable
+  - Falls back to heuristic boss detection for Warmane logs
+  - Applies Skada-WoTLK damage and healing rules
+  - Returns structured JSON and warnings
+  |
+PostgreSQL on Railway
 ```
-
----
 
 ## Stack
 
@@ -33,33 +28,30 @@ PostgreSQL  (Railway Postgres)
 |---|---|
 | Frontend | Next.js 15, React 19, TypeScript |
 | Styling | Tailwind CSS 3.4 |
-| Database | PostgreSQL 16 + Prisma 5 |
-| Parser | Python 3.12 + FastAPI |
+| Database | PostgreSQL 16 and Prisma 5 |
+| Parser | Python 3.12 and FastAPI |
 | Charts | Recharts |
-| Hosting | Railway (two services) |
+| Hosting | Railway with separate web and parser services |
 
----
+## Parser Source Of Truth
 
-## Parser: Skada as Source of Truth
+The parser is built against Skada-WoTLK behavior:
 
-The parser replicates [Skada-WoTLK](https://github.com/bkader/Skada-WoTLK) exactly.
+- `Damage.lua`: damage event coverage
+- `Healing.lua`: effective healing formula
+- `Tables.lua`: spell exclusion lists
+- `Functions.lua`: combat-log suffixes and field indexes
 
-Every decision is grounded in Skada's Lua source:
-- `Damage.lua` — which events count as damage
-- `Healing.lua` — heal formula (`effective = max(0, gross - overheal)`)
-- `Tables.lua` — spell exclusion lists (currently none for healing done)
-- `Functions.lua` — combat log field index definitions
+Important rules:
 
----
+- Damage events include direct, swing, ranged, periodic, shield, split, and building damage.
+- Effective healing is `max(0, gross - overheal)`.
+- `SPELL_HEAL_ABSORBED` is not healing done.
+- `SWING_DAMAGE` uses shifted indexes because it has no spell fields.
+- KILL duration uses the boss death timestamp, not the last post-kill event.
+- Gunship has Warmane-specific outcome handling.
 
-## Boss Detection
-
-Warmane does not emit `ENCOUNTER_START` / `ENCOUNTER_END` events. Boss encounters are detected heuristically:
-- Named NPC GUIDs matching boss definitions in `parser/bosses.py`
-- Fight boundaries inferred from combat activity gaps
-- Kill detection via boss `UNIT_DIED` events (special handling for Valithria, Gunship)
-
----
+Full details live in `docs/parser-contract.md` in the repository.
 
 ## Deduplication
 
@@ -67,38 +59,50 @@ Two layers prevent duplicate data:
 
 | Level | Method |
 |---|---|
-| File | SHA-256 of full file content |
-| Encounter | SHA-256 of `bossName + difficulty + weekBlock + sorted(top25 players)` |
+| File | SHA-256 of the full file content |
+| Encounter | SHA-256 fingerprint from boss, difficulty, time block, and sorted participant names |
 
-The encounter fingerprint means two officers uploading logs from the same raid night won't create duplicate encounters.
+## Data Model
 
----
-
-## Data Model (simplified)
-
+```text
+Realm
+Guild
+Upload
+  Encounter
+    Participant
+      SpellBreakdown
+Milestone
+GuildRosterMember
+ArmoryGearCache
+WowItem
 ```
-Guild → Realm
-Upload → Guild
-  └── Encounter (one per boss attempt)
-        └── Participant (one per player per encounter)
-              └── SpellBreakdown
 
-Milestone (top-N records per boss per difficulty per metric)
-```
+## Warmane Data
 
----
+Warmane live fetches may fail from Railway or local scripts because of blocking. The supported path is browser-assisted import from the admin area:
+
+- Warmane Gear Sync userscript for character equipment and icon backfill.
+- Warmane Guild Roster userscript for roster rank, class, race, professions, and member rows.
 
 ## Running Locally
 
-See the [README](https://github.com/CRSD-Lau/pizza-logs#local-development) for full local setup instructions.
+See the repository README for full setup, local launchers, parser setup, database commands, and validation checks:
 
----
+https://github.com/CRSD-Lau/Pizza-Logs#local-development
 
 ## Tests
+
+Common checks:
+
+```bash
+npm run lint
+npm run type-check
+npm run build
+```
+
+Parser suite:
 
 ```bash
 cd parser
 pytest tests/ -v
 ```
-
-71 tests covering parser core logic, boss detection, damage/heal event handling, and deduplication.

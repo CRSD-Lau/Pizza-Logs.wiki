@@ -2,25 +2,25 @@
 
 ## The Problem
 
-Warmane WotLK raids generate a lot of data — but that data dies in the chat window the moment the raid ends. Skada shows you the numbers while you're in combat, but there's no persistent record. Who was your top DPS on Sindragosa two weeks ago? How does your guild's Lich King progression compare to your first kill? Nobody knows.
+Warmane WotLK raids generate useful data, but most of it disappears after the raid. Skada shows the numbers during combat, but it does not give the guild a long-term record of every boss kill, wipe, milestone, and player trend.
 
 ## The Goal
 
-Pizza Logs is a persistent, shareable record of every raid the guild has ever done.
+Pizza Logs is a persistent, shareable record of PizzaWarriors raid history.
 
-- **Upload once** — any officer or raider can upload their combat log after the raid
-- **See everything** — full DPS/HPS breakdowns per boss, per session, per player
-- **Track progress** — compare this week's kill to last week's, see who's improving
-- **Own your records** — milestones (#1 DPS on LK 25N, all-time best HPS on Valithria) tracked permanently
+- Upload once: any officer or raider can upload a combat log after the raid.
+- Review everything: DPS, HPS, boss attempts, sessions, players, gear, and roster context.
+- Track progress: compare this week's kills to earlier weeks.
+- Keep records: all-time DPS and HPS milestones stay visible after the raid night is over.
 
 ## Why Match Skada?
 
-The parser is built to replicate [Skada-WoTLK](https://github.com/bkader/Skada-WoTLK) exactly — the same addon everyone uses in-game. If Pizza Logs shows a different number than your Skada, players won't trust it. If it shows the same number, they immediately do.
+Skada-WoTLK is the meter raiders already trust in game. Pizza Logs needs to follow the same event coverage and formulas so players can compare web reports against what they saw during the raid.
 
-Every parsing decision (which events count as damage, how effective healing is calculated, what spells are excluded) is grounded directly in Skada's Lua source code.
+Every parser decision should be tied to Skada source behavior, Warmane log evidence, or a documented limitation.
 
-## Who It's For
+## Who It Is For
 
-- **Raiders** who want to review their performance after a raid
-- **Officers** who want to track progression and identify who's improving
-- **Everyone** who wants to see their name on an all-time leaderboard
+- Raiders who want to review their performance after a raid.
+- Officers who want progression history and roster context.
+- Guild members who want durable leaderboard records.
