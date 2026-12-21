@@ -1,55 +1,46 @@
+<!-- Author: Neil Mitchell | Creator: Neil Mitchell | Last Modified By: Neil Mitchell -->
 # Understanding Your Stats
 
-## DPS
+## Damage and DPS
 
-DPS is damage divided by fight duration.
+DPS is recorded outgoing damage divided by the relevant duration. Headline damage uses the raw reported damage-event amount. It does not subtract overkill or absorbed metadata from that amount.
 
-For encounter leaderboards, Pizza Logs uses the app's stored effective damage value. That value subtracts overkill and absorbed damage from the raw amount so the ranking reflects useful boss damage. Some session-level reporting also stores broader session damage for audit and comparison paths.
+Encounter damage can include adds and mechanics as well as the boss. Boss-only and target breakdowns are supplemental views. Pet damage is attributed to an owner only when supported by summon or owner-exclusive evidence.
 
-Pet damage is attributed to the owner when the pet can be resolved from the log.
+## Healing and Absorbs
 
-## HPS
+Effective healing is `max(0, gross healing - overheal)`. HPS is effective healing divided by duration.
 
-HPS is effective healing divided by fight duration.
+Absorbs are implemented as a separate stored metric. APS is attributed absorbed damage divided by duration. Overlapping shields or incomplete evidence can leave absorbs unattributed.
 
-Formula:
+The **Healing + absorbs** view combines effective healing with attributed absorbs. Its per-second rate is explicitly labelled. Do not treat HPS alone as the combined rate.
 
-```text
-effective = max(0, gross_heal - overheal)
-```
+Encounter totals can include non-player healing or unattributed absorbs. Player rows can therefore add up to less than the headline total.
 
-This follows Skada-WoTLK healing behavior for healing events. Absorbs are not included as healing done yet, so Discipline priest output should be read with that limitation in mind.
+## Duration and Scope
 
-## Fight Duration
+A kill ends at the boss death timestamp. Other encounter windows end at the last boss-destination event. Unrelated post-fight events do not extend the encounter duration.
 
-Kill duration uses the boss death timestamp. It does not use the last post-kill combat event, which prevents inflated DPS and HPS numbers from trailing events after the boss dies.
+The raid report offers **All Boss Attempts** and **Successful Boss Fights**. Both exclude between-fight trash. The first includes stored kills, wipes, unknown outcomes and short pulls. The second includes stored kills only.
 
-Wipe duration uses the last recorded combat event for that encounter.
+Player rates in these summaries divide summed output by the combined duration of the selected fights. Every player uses that duration, including fights they sat out. These measure contribution across the selected fights.
 
-## Sessions
+The separate **Full Session Breakdown** includes trash and downtime and uses the full session duration. Older reports may lack some full-session analytics.
 
-The app groups encounters into raid sessions so a long raid night and a later pug are easier to review separately.
+## Outcomes and Short Pulls
 
-## Milestones
+`KILL` means supported success evidence was found. Some encounters, including Warmane Gunship, use documented encounter-specific rules. `WIPE` records an unsuccessful attempt. Missing or conflicting evidence can remain `UNKNOWN`.
 
-When a parse ranks in the top 100 for a boss, it can earn a milestone:
+Public wipe and pull counts normally exclude recorded wipes strictly shorter than one minute. Kills and unknown outcomes remain included. The include-short-pulls control restores those counts without changing stored data.
 
-| Rank | Milestone |
-|---|---|
-| #1 | All-time best |
-| #3 | Top 3 |
-| #5 | Top 5 |
-| #10 | Top 10 |
-| #25 | Top 25 |
-| #50 | Top 50 |
-| #100 | Top 100 |
+The raid summary scopes still include their selected stored attempts. Their totals can differ from the filtered encounter list because the short-pull control applies only to the list and its counts.
 
-Milestones are tracked separately for DPS and HPS, per boss, per difficulty.
+## Rankings and Milestones
 
-## KILL And WIPE
+Milestones record qualifying all-time top-three and current-week best DPS and HPS results by boss and difficulty. The award calculation compares successful boss fights. Equal values can share rank, and multiple attempts by the same player do not compete against that player's own record.
 
-`KILL` means the boss died.
+Weekly rankings show up to ten distinct players per metric using each player's highest qualifying attempt during the displayed UTC week. Kills and wipes can qualify. Each displayed rate belongs to one qualifying attempt.
 
-`WIPE` means the attempt ended before the boss died.
+Gear, assignments, raid composition and fight duration affect these comparisons. A rate alone is not a complete measure of player skill.
 
-Wipe encounters are included so progression attempts can still be reviewed.
+See the [report guide](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/guides/reading-reports.md) and [parser contract](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/parser-contract.md) for detailed definitions. Stored reports are not automatically recalculated after parser fixes.

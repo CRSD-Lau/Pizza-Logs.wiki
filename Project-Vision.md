@@ -1,26 +1,31 @@
+<!-- Author: Neil Mitchell | Creator: Neil Mitchell | Last Modified By: Neil Mitchell -->
 # Project Vision
 
 ## The Problem
 
-Warmane WotLK raids generate useful data, but most of it disappears after the raid. Skada shows the numbers during combat, but it does not give the guild a long-term record of every boss kill, wipe, milestone, and player trend.
+Warmane WotLK raids generate useful data, but an in-game meter does not provide a lasting, shareable history of boss attempts and player progress.
 
 ## The Goal
 
-Pizza Logs is a persistent, shareable record of PizzaWarriors raid history.
+Pizza Logs keeps a persistent record for the PizzaWarriors community and the raid groups represented in uploaded logs.
 
-- Upload once: any officer or raider can upload a combat log after the raid.
-- Review everything: DPS, HPS, boss attempts, sessions, players, gear, and roster context.
-- Track progress: compare this week's kills to earlier weeks.
-- Keep records: all-time DPS and HPS milestones stay visible after the raid night is over.
+- Upload a combat log after the raid.
+- Review damage, healing, absorbs, boss attempts and player details.
+- Compare recorded raids and find earlier results.
+- Keep leaderboard records and milestones available after the raid night.
 
 ## Why Match Skada?
 
-Skada-WoTLK is the meter raiders already trust in game. Pizza Logs needs to follow the same event coverage and formulas so players can compare web reports against what they saw during the raid.
+Skada-WoTLK provides the authority for supported damage events and effective-healing primitives. Pizza Logs keeps those definitions explicit so players can understand comparisons with their in-game meter.
 
-Every parser decision should be tied to Skada source behavior, Warmane log evidence, or a documented limitation.
+Named analytical views can combine stored metrics. The combined healing view includes effective healing and attributed absorbs. It does not redefine effective healing itself.
+
+Parser decisions should follow source behavior, supported Warmane evidence and the [parser contract](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/parser-contract.md). Complete equivalence with another reporting service is not assumed. Missing evidence should remain visible as unknown or unattributed.
 
 ## Who It Is For
 
-- Raiders who want to review their performance after a raid.
-- Officers who want progression history and roster context.
-- Guild members who want durable leaderboard records.
+- Raiders reviewing their recorded performance.
+- Officers examining progression and roster context.
+- Guild members looking for historical reports and records.
+
+The product centers on post-raid uploads. It does not promise live during-raid tracking or automatic correction of historical reports.

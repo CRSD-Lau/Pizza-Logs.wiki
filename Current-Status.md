@@ -1,53 +1,41 @@
+<!-- Author: Neil Mitchell | Creator: Neil Mitchell | Last Modified By: Neil Mitchell -->
 # Current Status
 
-Last updated: 2026-05-08
+Reviewed on 2026-12-21 against [repository revision 0271a55](https://github.com/CRSD-Lau/Pizza-Logs/tree/0271a550350e5bdd8e8c963badd44282733b0470). This page describes implemented behavior. It does not verify which revision is running in production.
 
-## What Works Today
+## Upload and Parsing
 
-### Upload And Parsing
+- Upload `.txt`, `.log`, or a ZIP containing exactly one combat log.
+- The web and parser enforce byte limits. The default ceiling is 1 GiB for the uploaded file and 1 GiB for expanded ZIP content.
+- Content, archive structure, processing complexity and time limits also apply. A file below the byte ceiling can still be rejected.
+- Upload admission limits concurrent requests and starts per minute. Each process maintains its own limits. Replicas have separate admission state.
+- Progress covers upload, validation, preview, parsing and saving. Saving must complete before the report is available.
+- File hashes and encounter fingerprints prevent duplicate persistence.
+- Marker-based and heuristic segmentation handle Warmane logs. Missing or conflicting evidence remains unknown.
 
-- Upload Warmane WotLK combat logs through the web app.
-- Parse progress streams back to the browser while the file is processed.
-- File-level and encounter-level duplicate detection prevent repeated uploads from creating duplicate fights.
-- The parser supports marker-based and heuristic encounter segmentation.
-- Warmane edge cases, including Gunship and heroic evidence, are handled with narrow parser rules.
+## Reports and Player Data
 
-### Raid Pages And Rankings
+Raid reports include dated sessions, kills, wipes, player details and target breakdowns. Boss pages, leaderboards, weekly summaries and milestones provide historical comparisons.
 
-- Raid history grouped by upload and session.
-- Session detail pages with boss results, participant rows, and player drill-downs.
-- Boss pages, all-time leaderboards, weekly summaries, and milestone records.
-- DPS and HPS records are tracked per boss, difficulty, metric, and player.
+Headline damage uses reported damage amounts. Effective healing and absorbs are separate stored metrics. The explicitly labelled combined healing view adds attributed absorbs.
 
-### Players, Gear, And Roster
+Player profiles combine recorded participation with available roster and gear data. Gear requests and administrator roster refreshes use server-side Warmane access with caching and fallback behavior. The old browser userscripts and import workflow are retired.
 
-- Player profiles combine combat-log participation, roster-only members, cached Warmane gear, and local item metadata.
-- The public guild roster is paginated at 20 members per page.
-- Player avatars use class icons, with initials as the fallback.
-- Warmane gear and roster imports are browser-assisted from the admin area because server-side Warmane fetches are unreliable.
+## Administration and Development
 
-### Admin And Operations
+Private administration requires the designated administrator's password and verified MFA session. The server uses `ADMIN_SECRET` for signing and encryption. Sensitive actions also validate the session and request origin.
 
-- Admin diagnostics, upload history, cleanup actions, and import helpers are protected by `ADMIN_SECRET`.
-- Railway production uses separate web and parser services.
-- Local Windows launchers start and stop the web app, parser, and PostgreSQL service on Neil's laptop.
+Changes use short-lived branches and pull requests into `main`. Repository checks and deployment verification are separate gates. The [contributor guide](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/CONTRIBUTING.md) describes the workflow.
 
-## Known Limitations
+## Remaining Limits
 
-| Limitation | Status |
+| Area | Current boundary |
 |---|---|
-| Absorbs | Not implemented as a separate healing or absorb metric yet |
-| Upload size enforcement | The UI advertises 1 GB, but the server still needs a hard byte limit |
-| Upload rate limiting | Still open security work |
-| Warmane live fetches | Browser-assisted imports remain the supported path |
-| Heroic and Gunship evidence | Some Warmane logs cannot prove every difficulty detail without supporting session evidence |
+| Absorb and pet ownership | Incomplete or conflicting evidence can remain unattributed |
+| Reference parity | Complete representative UwU compatibility is unproven |
+| Upload recovery | After an interruption, start a new upload |
+| Historical corrections | Stored reports are not automatically reparsed, and identical completed uploads return the existing report |
+| Abuse controls | Admission is process-local and does not authenticate combat events or impose a lifetime storage quota |
+| Upstream data | Warmane availability and available cache data affect gear and roster results |
 
-## Parser Accuracy
-
-Parser work is grounded in Skada-WoTLK source behavior. Damage and healing event coverage, effective healing, shifted `SWING_DAMAGE` indexes, kill duration, Gunship handling, and malformed-line warnings are documented in the repository parser contract.
-
-Absorbs remain future work and should not be read as healing done until that metric is added.
-
-## Current Workflow
-
-Codex works on `codex-dev`, opens pull requests into `main`, and does not push or merge `main` directly. Railway deploys production only after Neil merges `main`.
+See the [Roadmap](Roadmap), [parser contract](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/parser-contract.md) and [upload security review](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/security/upload-security-review.md) for evidence and limitations.

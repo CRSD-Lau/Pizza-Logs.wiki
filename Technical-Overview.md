@@ -1,108 +1,57 @@
+<!-- Author: Neil Mitchell | Creator: Neil Mitchell | Last Modified By: Neil Mitchell -->
 # Technical Overview
 
-For contributors and anyone curious about how the site works.
+This describes the repository implementation reviewed on 2026-12-21. Production deployment needs separate verification.
 
 ## Architecture
 
-```text
-Browser
-  POST /api/upload with multipart file and SSE progress
-  |
-Next.js app on Railway Web Service, Node 22
-  |
-  HTTP request to parser service
-  |
-Python FastAPI parser on Railway parser-py, Python 3.12
-  - Streams the text log line by line
-  - Uses encounter markers when reliable
-  - Falls back to heuristic boss detection for Warmane logs
-  - Applies Skada-WoTLK damage and healing rules
-  - Returns structured JSON and warnings
-  |
-PostgreSQL on Railway
-```
+The browser streams upload bytes through the Next.js web boundary to a private FastAPI parser. Progress reports cover validation, preview, parsing and saving. The web service validates parser results and persists reports transactionally in PostgreSQL.
 
-## Stack
+The parser uses temporary storage and deletes temporary upload bytes after worker ownership ends. Public routes expose parsed reports. Raw upload bytes remain private. Progress is process-local. After an interruption, start a new upload.
 
-| Layer | Tech |
+| Layer | Repository stack |
 |---|---|
-| Frontend | Next.js 15, React 19, TypeScript |
-| Styling | Tailwind CSS 3.4 |
-| Database | PostgreSQL 16 and Prisma 5 |
-| Parser | Python 3.12 and FastAPI |
+| Web runtime | Node 24 |
+| Frontend | Next.js 16 and React 19 |
+| Language and styling | TypeScript and Tailwind CSS 4 |
+| Database access | PostgreSQL and Prisma 7 |
+| Parser runtime image | Python 3.15 on Alpine |
+| Parser service | FastAPI |
 | Charts | Recharts |
-| Hosting | Railway with separate web and parser services |
 
-## Parser Source Of Truth
+The repository has separate web and parser deployment definitions for Railway. Exact versions live in the manifests, locks and Dockerfiles.
 
-The parser is built against Skada-WoTLK behavior:
+## Upload Boundary
 
-- `Damage.lua`: damage event coverage
-- `Healing.lua`: effective healing formula
-- `Tables.lua`: spell exclusion lists
-- `Functions.lua`: combat-log suffixes and field indexes
+Both web and parser count bytes. The default file limit is 1 GiB and ZIP expansion is limited to 1 GiB. Archive structure, content, complexity and deadlines have additional controls.
 
-Important rules:
+The web admission default permits four active uploads and twelve starts per minute per process. These bounds apply to each web process. Shared quotas remain a future decision. The upload acknowledgement does not authenticate the sender or the recorded events.
 
-- Damage events include direct, swing, ranged, periodic, shield, split, and building damage.
-- Effective healing is `max(0, gross - overheal)`.
-- `SPELL_HEAL_ABSORBED` is not healing done.
-- `SWING_DAMAGE` uses shifted indexes because it has no spell fields.
-- KILL duration uses the boss death timestamp, not the last post-kill event.
-- Gunship has Warmane-specific outcome handling.
+The [upload protocol](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/archive-upload-protocol.md) describes the streaming request and progress contract.
 
-Full details live in `docs/parser-contract.md` in the repository.
+## Parser and Deduplication
 
-## Deduplication
+The [parser contract](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/parser-contract.md) defines event coverage, field indexes, encounter windows and evidence rules.
 
-Two layers prevent duplicate data:
+- Headline damage uses raw reported damage amounts.
+- Effective healing excludes overhealing.
+- Absorbs are stored separately and credited only with supported evidence.
+- Heuristic segmentation remains necessary when Warmane markers are absent or inconsistent.
+- File SHA-256 identifies an exact uploaded file.
+- Encounter fingerprints include normalized pull identity and participants to distinguish repeated pulls.
 
-| Level | Method |
-|---|---|
-| File | SHA-256 of the full file content |
-| Encounter | SHA-256 fingerprint from boss, difficulty, time block, and sorted participant names |
+Existing completed duplicates return their stored reports. Parser changes do not automatically rewrite historical data.
 
-## Data Model
+## Administration and Warmane Data
 
-```text
-Realm
-Guild
-Upload
-  Encounter
-    Participant
-      SpellBreakdown
-Milestone
-GuildRosterMember
-ArmoryGearCache
-WowItem
-```
+Administration uses one designated account with password and MFA authentication. Protected pages, APIs and actions check the authenticated session. Browser mutations also require the configured origin. The server uses `ADMIN_SECRET` for signing and encryption.
 
-## Warmane Data
+Gear lookups and authenticated roster refreshes request Warmane server-side. Caches and fallback paths handle available data. Browser import scripts are retired. See the [retirement guide](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/userscript-retirement.md).
 
-Warmane live fetches may fail from Railway or local scripts because of blocking. The supported path is browser-assisted import from the admin area:
+## Contributor Validation
 
-- Warmane Gear Sync userscript for character equipment and icon backfill.
-- Warmane Guild Roster userscript for roster rank, class, race, professions, and member rows.
+Start with the [development setup](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/development/setup.md) and [testing guide](https://github.com/CRSD-Lau/Pizza-Logs/blob/main/docs/development/testing.md).
 
-## Running Locally
+The main repository gate is `npm run check:pr`. It runs lint, both TypeScript checks, tests, documentation checks, Python lock consistency and a production build.
 
-See the repository README for full setup, local launchers, parser setup, database commands, and validation checks:
-
-https://github.com/CRSD-Lau/Pizza-Logs#local-development
-
-## Tests
-
-Common checks:
-
-```bash
-npm run lint
-npm run type-check
-npm run build
-```
-
-Parser suite:
-
-```bash
-cd parser
-pytest tests/ -v
-```
+Parser changes also require the hash-locked Python dependencies and the full parser test suite. CI adds database integration, production-container tests, vulnerability scans and browser acceptance. Static checks do not prove deployed behavior or complete parser compatibility.

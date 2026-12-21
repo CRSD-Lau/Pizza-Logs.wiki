@@ -1,50 +1,36 @@
+<!-- Author: Neil Mitchell | Creator: Neil Mitchell | Last Modified By: Neil Mitchell -->
 # Roadmap
 
-Items are priority ordered, but not promised dates.
+This page separates open work from implemented features. It does not promise delivery dates or imply that an item is currently being implemented. The [open issue list](https://github.com/CRSD-Lau/Pizza-Logs/issues) is the current work tracker.
 
-## In Progress
+## Open Work Reviewed on 2026-12-21
 
-### `codex-dev` Pull Request Review
+### Representative Parser Evidence
 
-The current `codex-dev` branch includes guild roster pagination and README visual updates. It should be reviewed before Neil merges it into `main`.
+[Issue 73](https://github.com/CRSD-Lau/Pizza-Logs/issues/73) tracks incomplete representative UwU parity evidence. Additional raid modes, mechanics and paired observations are needed. Confirmed differences must be assessed individually. Intentional metric differences and reference defects must not be labelled Pizza Logs bugs without evidence.
 
-### Mobile Intro Smoke Test
+### Missing Historical Halion Attempt
 
-The cinematic intro has desktop and mobile responsive video assets. It still needs a real-device smoke test on iPhone Safari and Android Chrome after deployment.
+[Issue 131](https://github.com/CRSD-Lau/Pizza-Logs/issues/131) concerns a missing third Halion attempt after two recorded wipes. Existing phase-boundary fixes do not by themselves prove that this historical report is corrected. The existing wipes must remain wipes. Recovery needs the source sequence and verified reprocessing or repair.
 
-## Planned
+### Optional Local Database Backup Utility
 
-### Hard Upload Size Enforcement
+[Issue 187](https://github.com/CRSD-Lau/Pizza-Logs/issues/187) requests an owner-operated local backup utility with compression, integrity checks, retention and synthetic restore evidence. Scheduling would be optional and disabled by default. The requested acceptance work uses synthetic data and requires no additional paid infrastructure.
 
-The upload UI references a 1 GB limit. The server should enforce a matching byte limit before large uploads can consume parser or web resources.
+## Implemented Since the Earlier Roadmap
 
-### Upload Rate Limiting
+- Server-enforced upload byte limits and process-local admission controls.
+- Separate absorb metrics and an explicitly combined healing view.
+- Server-side Warmane gear and roster refresh paths. Browser sync scripts are retired.
+- Weekly summaries and raid-over-raid player comparisons.
+- Password and MFA administration with independently checked protected actions.
 
-Add app-level or platform-level controls for repeated upload attempts.
+See [Current Status](Current-Status) for their remaining limits.
 
-### Absorbs
+## Future Decisions
 
-Power Word: Shield and other absorbs should become a first-class metric after the parser behavior is validated against Skada evidence.
+Broader encounter evidence, stronger worker isolation, shared upload quotas and storage-retention policy remain possible follow-up work. They need scoped decisions and acceptance evidence before becoming delivery commitments.
 
-### Parser Evidence Expansion
+The earlier ideas for raid-composition graphs, richer leaderboard breakdowns and better role detection remain suggestions for future discussion. Existing spell views and role evidence should be reviewed before defining new work.
 
-Add more encounter-specific useful-damage exclusions only when real Skada comparison data proves they are needed.
-
-### Warmane Sync Automation
-
-The current roster and gear path is browser-assisted. A local sync agent or addon-based import path may replace that later if it can avoid Warmane server-side blocking.
-
-## Considering
-
-- Per-boss spell breakdowns on leaderboard pages.
-- Raid composition graphs.
-- A weekly guild summary.
-- Better role detection than the current rough upload-time heuristic.
-
-## Not Planned
-
-| Feature | Reason |
-|---|---|
-| Cross-guild rankings | Data is scoped to PizzaWarriors |
-| Live during-raid tracking | The product is built around post-raid uploads |
-| Railway-side Warmane bypass | Browser-assisted imports are safer and simpler |
+UI changes still need appropriate browser and device acceptance. This wiki does not certify the current mobile experience. Live during-raid tracking remains outside the post-raid product scope.
